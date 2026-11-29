@@ -1,0 +1,30 @@
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      STORE_URL: http://store-service:8081
+      ANALYSIS_URL: http://analysis-service:8082
+    
+  store-service:
+    build: ./services/store
+    ports:
+      - "8081:8081"
+    environment:
+      STORAGE_DIR: /app/artifacts
+      SERVER_PORT: 8081
+    volumes:
+      - ./data/artifacts:/app/artifacts
+    
+  analysis-service:
+    build: ./services/analysis
+    ports:
+      - "8082:8082"
+    environment:
+      STORAGE_DIR: /app/reports
+      SERVER_PORT: 8082
+      STORE_URL:   http://store-service:8081
+    volumes:
+      - ./data/reports:/app/reports
