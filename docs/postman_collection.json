@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "Vysh Build",
+    "description": "ВышBuild. Запустите систему командой docker compose up --build. В Postman Desktop укажите корень репозитория как Working Directory (Settings → General → Working Directory), чтобы использовать файлы docs/examples. Либо выберите source.txt и empty.txt вручную в поле file. Запускайте запросы сверху вниз: сначала создаётся сдача, затем используются ID из ответа. base_url — адрес Gateway. assignment — название задания для загрузки и поиска отчётов.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Analyze File",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "description": "",
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "disabled": false,
+              "type": "file",
+              "description": "",
+              "src": "docs/examples/source.txt",
+              "contentType": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "student_name",
+              "disabled": false,
+              "type": "text",
+              "description": "",
+              "value": "Saygitov Ullubiy Ruslanovich"
+            },
+            {
+              "key": "assignment",
+              "disabled": false,
+              "type": "text",
+              "description": "",
+              "value": "{{assignment}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"artifact_id\");",
+              "pm.collectionVariables.unset(\"submission_id\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Submission created\", () => pm.response.to.have.status(201));",
+              "",
+              "if (pm.response.code === 201) {",
+              "    const data = pm.response.json();",
+              "    pm.collectionVariables.set(\"artifact_id\", data.artifact_id);",
+              "    pm.collectionVariables.set(\"submission_id\", data.submission_id);",
+              "",
+              "    pm.test(\"Expected check result\", () => {",
+              "        pm.expect(data.success).to.eql(true);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get File By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "",
+        "url": "{{base_url}}/artifacts/{{artifact_id}}"
+      }
+    },
+    {
+      "name": "Get Report By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "",
+        "url": "{{base_url}}/reports/{{submission_id}}"
+      }
+    },
+    {
+      "name": "Analyze Empty File",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "description": "",
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "disabled": false,
+              "type": "file",
+              "description": "",
+              "src": "docs/examples/empty.txt",
+              "contentType": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "student_name",
+              "disabled": false,
+              "type": "text",
+              "description": "",
+              "value": "Saygitov Ullubiy Ruslanovich"
+            },
+            {
+              "key": "assignment",
+              "disabled": false,
+              "type": "text",
+              "description": "",
+              "value": "{{assignment}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"artifact_id\");",
+              "pm.collectionVariables.unset(\"submission_id\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Submission created\", () => pm.response.to.have.status(201));",
+              "",
+              "if (pm.response.code === 201) {",
+              "    const data = pm.response.json();",
+              "    pm.collectionVariables.set(\"artifact_id\", data.artifact_id);",
+              "    pm.collectionVariables.set(\"submission_id\", data.submission_id);",
+              "",
+              "    pm.test(\"Expected check result\", () => {",
+              "        pm.expect(data.success).to.eql(false);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Reports By Assignment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "",
+        "url": "{{base_url}}/assignments/{{assignment}}/reports"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "assignment",
+      "value": "hw-1",
+      "type": "string"
+    },
+    {
+      "key": "artifact_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "submission_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+VyshBuild sample submission.
+
+This file is intentionally nonempty.
+Expected check result: success = true.
