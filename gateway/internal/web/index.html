@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ВышBuild — отчёты по заданиям</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="ВышBuild, главная"><span class="brand-symbol" aria-hidden="true">[в]</span>ВышBuild<span class="brand-caption">Проверка домашних работ</span></a>
+    <span class="header-label">Кабинет преподавателя</span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Результаты проверок</p>
+      <h1 id="page-title">Отчёты по заданию<span class="heading-dot">.</span></h1>
+      <p class="intro-text">Кто сдал, что прошло проверку и где нужна доработка — в одном списке.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Выбор задания">
+      <form id="assignment-form">
+        <div class="input-group">
+          <label for="assignment">Задание</label>
+          <input id="assignment" name="assignment" placeholder="Например, hw-1 или ДЗ-1" required autocomplete="off" maxlength="200">
+        </div>
+        <button id="load-button" type="submit"><span class="spinner" aria-hidden="true"></span><span id="button-text">Показать отчёты</span></button>
+      </form>
+      <p class="form-hint">Укажите название точно так же, как при отправке работы.</p>
+    </section>
+
+    <section class="stats" aria-label="Сводка по заданию">
+      <div class="stat"><span>Всего сдач</span><strong id="total-count">—</strong></div>
+      <div class="stat stat-pass"><span>Прошли проверку</span><strong id="passed-count">—</strong></div>
+      <div class="stat stat-reject"><span>Не прошли</span><strong id="rejected-count">—</strong></div>
+      <div class="stat"><span>Ожидают проверки</span><strong id="pending-count">—</strong></div>
+      <div class="stat stat-error"><span>Сбой проверки</span><strong id="failed-count">—</strong></div>
+    </section>
+
+    <section class="reports-panel" aria-labelledby="reports-title">
+      <div class="reports-header">
+        <div><h2 id="reports-title">Сдачи</h2><p id="reports-caption" aria-live="polite">Выберите задание, чтобы увидеть результаты.</p></div>
+        <span id="report-count" class="count-badge" hidden></span>
+      </div>
+
+      <div id="state" class="state" role="status" aria-live="polite">
+        <span class="state-icon" aria-hidden="true">≡</span>
+        <strong id="state-title">Пока без отчётов</strong>
+        <p id="state-message">Введите задание выше и нажмите «Показать отчёты».</p>
+      </div>
+
+      <div id="table-container" class="table-container" hidden>
+        <table>
+          <caption class="visually-hidden">Сдачи студентов и результаты проверки выбранного задания</caption>
+          <thead><tr><th scope="col">Студент</th><th scope="col">Время сдачи</th><th scope="col">Статус</th><th scope="col">Результат</th><th scope="col">Детали</th><th scope="col">Файл</th><th scope="col">Отчёт</th></tr></thead>
+          <tbody id="report-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="explanation"><span aria-hidden="true">ⓘ</span> «Не прошли» — работа проверена, но не соответствует правилам. «Сбой» — проверку не удалось выполнить.</p>
+    <noscript><p class="notice">Для загрузки отчётов включите JavaScript в браузере.</p></noscript>
+  </main>
+
+  <dialog id="report-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <h2 id="dialog-title">Отчёт по сдаче</h2>
+      <button id="close-report" class="secondary-button" type="button" autofocus>Закрыть</button>
+    </div>
+    <div id="report-content" class="report-content" aria-live="polite"></div>
+  </dialog>
+
+  <footer><span>ВышBuild</span><span>Если зелёное — можно спать.</span></footer>
+</body>
+</html>

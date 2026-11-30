@@ -30,7 +30,10 @@ func (h *Handler) GetReport(w http.ResponseWriter, r *http.Request) {
 	h.logger.Info("Serving report", "submission_id", report.SubmissionID)
 
 	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(report); err != nil {
+	encoder := json.NewEncoder(w)
+	encoder.SetIndent("", "  ")
+
+	if err := encoder.Encode(report); err != nil {
 		h.logger.Error("Write report response failed", "error", err)
 	}
 }

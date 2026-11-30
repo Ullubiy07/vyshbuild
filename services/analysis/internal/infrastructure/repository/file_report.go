@@ -37,7 +37,10 @@ func (r *FileReportRepository) SaveReport(report *domain.Report) error {
 		return fmt.Errorf("set report permissions: %w", err)
 	}
 
-	if err := json.NewEncoder(file).Encode(report); err != nil {
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "  ")
+
+	if err := encoder.Encode(report); err != nil {
 		return fmt.Errorf("encode report: %w", err)
 	}
 

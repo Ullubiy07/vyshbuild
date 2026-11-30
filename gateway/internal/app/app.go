@@ -11,6 +11,7 @@ import (
 	"gateway/internal/handlers"
 	"gateway/internal/infrastructure/client"
 	"gateway/internal/service"
+	"gateway/internal/web"
 )
 
 type Config struct {
@@ -36,6 +37,11 @@ func NewApp(logger *slog.Logger, config Config) *App {
 	mux.HandleFunc("GET /reports/{id}", h.GetReport)
 	mux.HandleFunc("GET /assignments/{assignment}/reports", h.FindReportsByAssignment)
 	mux.HandleFunc("GET /artifacts/{id}", h.GetArtifact)
+
+	dashboard := web.Handler()
+	mux.Handle("GET /{$}", dashboard)
+	mux.Handle("GET /styles.css", dashboard)
+	mux.Handle("GET /app.mjs", dashboard)
 
 	server := http.Server{
 		Addr:              ":" + config.Port,

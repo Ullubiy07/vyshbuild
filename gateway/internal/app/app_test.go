@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"gateway/internal/service"
@@ -288,6 +289,58 @@ func TestGetRoutesForwardResponses(t *testing.T) {
 			}
 			if contentType := response.Header().Get("Content-Type"); contentType != tt.contentType {
 				t.Errorf("content type = %q, want %q", contentType, tt.contentType)
+			}
+		})
+	}
+}
+
+func TestDashboardAssetsAreServed(t *testing.T) {
+	tests := []struct {
+		name        string
+		path        string
+		wantType    string
+		wantContent string
+	}{
+		{
+			name:        "dashboard",
+			path:        "/",
+			wantType:    "text/html",
+			wantContent: "Отчёты по заданию",
+		},
+		{
+			name:        "styles",
+			path:        "/styles.css",
+			wantType:    "text/css",
+			wantContent: ".reports-panel",
+		},
+		{
+			name:        "script",
+			path:        "/app.mjs",
+			wantType:    "javascript",
+			wantContent: "/assignments/",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+			application := NewApp(logger, Config{Port: "8080", StoreURL: "http://unused", AnalysisURL: "http://unused"})
+			request := httptest.NewRequest(http.MethodGet, tt.path, nil)
+			response := httptest.NewRecorder()
+
+			// Act
+			application.server.Handler.ServeHTTP(response, request)
+
+			// Assert
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", response.Code)
+			}
+			if contentType := response.Header().Get("Content-Type"); !strings.Contains(contentType, tt.wantType) {
+				t.Errorf("content type = %q, want %q", contentType, tt.wantType)
+			}
+			if !strings.Contains(response.Body.String(), tt.wantContent) {
+				t.Errorf("response does not contain %q", tt.wantContent)
 			}
 		})
 	}
